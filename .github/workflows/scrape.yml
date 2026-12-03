@@ -1,0 +1,50 @@
+name: scrape
+
+on:
+  schedule:
+    - cron: '17 13 * * *' # every day at 5:17am Pacific (13:17 UTC)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'daily = refresh everything, search = scrape one keyword'
+        type: choice
+        options: [daily, search]
+        default: daily
+      keyword:
+        description: 'Keyword (search mode only)'
+        type: string
+        required: false
+        default: ''
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: scraper
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Scrape
+        run: npx tsx src/run.ts
+        env:
+          MODE: ${{ inputs.mode || 'daily' }}
+          KEYWORD: ${{ inputs.keyword }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          APP_URL: ${{ vars.APP_URL }}

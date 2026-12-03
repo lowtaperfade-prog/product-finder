@@ -1,0 +1,19 @@
+{
+  "name": "product-finder-scraper",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "daily": "tsx src/run.ts daily",
+    "search": "tsx src/run.ts search"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "playwright": "^1.49.0",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.7.0"
+  }
+}
